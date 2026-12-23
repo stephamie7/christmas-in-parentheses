@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="( 🎄 2026 )" />
+  <meta name="theme-color" id="meta-theme-color" content="#1f362b" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./assets/icon.svg" />
+  <title>( Christmas, Enclosed ) · 手机版</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Desktop-only companion bar (hidden automatically on mobile screens) -->
+    <header class="desktop-companion" id="desktop-companion">
+      <div class="brand-chip">
+        <span class="paren">(</span>
+        <span>Christmas, Enclosed</span>
+        <span class="paren">)</span>
+        <span class="tag-mobile">手机版</span>
+      </div>
+
+      <div class="companion-controls">
+        <div class="seg-group" id="view-mode-group">
+          <button class="seg-btn active" data-view="phone">📱 手机真机框</button>
+          <button class="seg-btn" data-view="desktop-4-3">🖥 4:3 壁纸</button>
+          <button class="seg-btn" data-view="desktop-9-16">▯ 9:16 竖屏</button>
+        </div>
+        <button class="seg-btn accent" id="btn-open-qr">📲 手机扫码打开</button>
+      </div>
+    </header>
+
+    <!-- Main stage hosting the mobile phone frame (or full-bleed phone screen) -->
+    <main class="stage" id="stage">
+      <div class="phone-device" id="phone-device">
+        <!-- Subtle top speaker pill shown only in desktop phone-frame preview -->
+        <div class="device-notch" aria-hidden="true"></div>
+
+        <canvas id="art-canvas"></canvas>
+
+        <!-- Stories-style top HUD overlay -->
+        <div class="mobile-top-hud" id="mobile-top-hud">
+          <div class="stories-bars" id="stories-bars" role="tablist" aria-label="6幕圣诞卡片"></div>
+
+          <div class="mobile-header-row">
+            <div class="live-pill">
+              <span class="live-dot"></span>
+              <span id="hud-scene-label">LIVE · 1/6 · 括号圣诞树</span>
+            </div>
+
+            <div class="top-icon-actions">
+              <button class="icon-pill" id="btn-sound" title="八音盒音效 (M)" aria-label="音效开关">🔇</button>
+              <button class="icon-pill" id="btn-sensor" title="开启手机陀螺仪与摇一摇抖雪" aria-label="体感传感器">📳</button>
+              <button class="icon-pill" id="btn-zen" title="隐藏界面纯享模式 (H)" aria-label="纯享模式">◰</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mobile thumb-zone floating dock -->
+        <div class="mobile-bottom-hud" id="mobile-bottom-hud">
+          <div class="gesture-hint" id="scene-hint">左右滑动切换 · 长按聚拢星光 · 点击括号互动</div>
+
+          <div class="primary-action-row">
+            <button class="nav-arrow" id="btn-prev-scene" aria-label="上一幕">‹</button>
+            <button class="primary-cta" id="btn-primary-action">🎁 合拢礼物 / 打开树</button>
+            <button class="nav-arrow" id="btn-next-scene" aria-label="下一幕">›</button>
+          </div>
+
+          <div class="thumb-tools">
+            <button class="tool-btn" id="btn-quick-theme">🎨 <span>配色</span></button>
+            <button class="tool-btn" id="btn-shake">❄ <span>抖雪</span></button>
+            <button class="tool-btn" id="btn-open-custom">✎ <span>定制</span></button>
+            <button class="tool-btn" id="btn-open-share">↗ <span>存图/扫码</span></button>
+          </div>
+        </div>
+
+        <!-- Exit Zen Mode floating chip -->
+        <button class="zen-exit-btn" id="btn-exit-zen">( 退出纯享 )</button>
+
+        <!-- Subtle home indicator in desktop phone-frame preview -->
+        <div class="device-home-bar" aria-hidden="true"></div>
+      </div>
+    </main>
+
+    <!-- Toast banner -->
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <!-- Bottom Sheet Backdrop -->
+    <div class="sheet-backdrop" id="sheet-backdrop"></div>
+
+    <!-- iOS-style Mobile Bottom Sheet -->
+    <section class="bottom-sheet" id="bottom-sheet" aria-hidden="true">
+      <div class="sheet-handle-wrap" id="sheet-handle">
+        <div class="sheet-handle"></div>
+      </div>
+
+      <div class="sheet-tabs">
+        <button class="sheet-tab active" data-tab="style">🎨 配色与场景</button>
+        <button class="sheet-tab" data-tab="edit">✎ 定制文案</button>
+        <button class="sheet-tab" data-tab="share">📲 分享与安装</button>
+        <button class="sheet-close" id="btn-close-sheet" aria-label="关闭">✕</button>
+      </div>
+
+      <div class="sheet-body">
+        <!-- Tab 1: Themes, Scenes & Physics -->
+        <div class="tab-pane active" data-pane="style">
+          <div class="section-title">颜色主题 (5款)</div>
+          <div class="theme-carousel" id="sheet-theme-list"></div>
+
+          <div class="section-title">6 幕交互章节 (左右滑动也可切换)</div>
+          <div class="scene-grid" id="sheet-scene-grid"></div>
+
+          <div class="section-title">雪花与物理手感</div>
+          <div class="field-card">
+            <div class="range-row">
+              <span>雪花密度</span>
+              <span id="snow-val">1.0x</span>
+            </div>
+            <input type="range" id="input-snow" min="0.2" max="2.2" step="0.1" value="1.0" />
+
+            <div class="switch-row">
+              <label class="check-item">
+                <input type="checkbox" id="chk-breathe" checked />
+                <span>括号呼吸律动</span>
+              </label>
+              <label class="check-item">
+                <input type="checkbox" id="chk-autocycle" />
+                <span>礼物/树自动循环</span>
+              </label>
+              <label class="check-item">
+                <input type="checkbox" id="chk-haptics" checked />
+                <span>手机震动触觉反馈</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Customize Text -->
+        <div class="tab-pane" data-pane="edit">
+          <div class="field-card">
+            <label class="field-label" for="input-year">顶部年份 & 底部祝语</label>
+            <div class="two-col">
+              <input type="text" id="input-year" value="2026" maxlength="12" />
+              <input type="text" id="input-footer" value="Merry Christmas" maxlength="32" />
+            </div>
+
+            <label class="field-label" for="input-tree-lines">圣诞树括号文案 (每行一层)</label>
+            <textarea id="input-tree-lines" rows="5"></textarea>
+
+            <label class="field-label" for="input-poem-phrase">嵌入背景情绪诗的一句话</label>
+            <input type="text" id="input-poem-phrase" maxlength="40" placeholder="例如：a light kept on for you..." />
+
+            <label class="field-label" for="input-letter">自定义给圣诞老人的信 (每行一句)</label>
+            <textarea id="input-letter" rows="3" placeholder="留空则使用内置诗意模板"></textarea>
+
+            <label class="field-label" for="input-archive">存入 2026 记忆星盘</label>
+            <div class="two-col-btn">
+              <input type="text" id="input-archive" maxlength="36" placeholder="写下你想留档的 2026 愿望..." />
+              <button class="pill-btn accent" id="btn-add-archive">+ 存档</button>
+            </div>
+
+            <div class="sheet-btn-row">
+              <button class="pill-btn" id="btn-reset-defaults">恢复默认</button>
+              <button class="pill-btn accent" id="btn-apply-custom">应用到画布 ✦</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 3: Share, Export & QR Mobile Access -->
+        <div class="tab-pane" data-pane="share">
+          <div class="share-actions-grid">
+            <button class="action-tile" id="btn-share-native">
+              <span class="tile-icon">↗</span>
+              <span class="tile-title">分享给好友</span>
+              <span class="tile-sub">调用手机系统原生分享</span>
+            </button>
+            <button class="action-tile" id="btn-png">
+              <span class="tile-icon">⬇</span>
+              <span class="tile-title">保存高清 PNG</span>
+              <span class="tile-sub">无损海报图存相册</span>
+            </button>
+            <button class="action-tile" id="btn-live">
+              <span class="tile-icon">●</span>
+              <span class="tile-title" id="live-btn-title">录制 5s Live</span>
+              <span class="tile-sub">导出动态视频卡片</span>
+            </button>
+            <button class="action-tile" id="btn-sensor-sheet">
+              <span class="tile-icon">📳</span>
+              <span class="tile-title">开启手机体感</span>
+              <span class="tile-sub">倾斜视差 & 摇一摇抖雪</span>
+            </button>
+          </div>
+
+          <div class="qr-card">
+            <div class="qr-box" id="qr-svg-wrap"></div>
+            <div class="qr-meta">
+              <div class="qr-title">📱 手机扫码 / 局域网真机打开</div>
+              <div class="qr-url" id="lan-url-text">正在获取局域网地址...</div>
+              <div class="qr-tip">保持手机与电脑同一 Wi-Fi，扫码即可真机体验全屏交互与「添加到主屏幕」PWA 应用。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>

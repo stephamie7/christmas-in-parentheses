@@ -1,0 +1,18 @@
+{
+  "name": "( Christmas, Enclosed ) · 手机版",
+  "short_name": "( 🎄 2026 )",
+  "description": "把圣诞节装进括号里 — 移动端交互式生成艺术卡片",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0d1b15",
+  "theme_color": "#1f362b",
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
